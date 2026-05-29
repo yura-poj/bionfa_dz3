@@ -1,0 +1,2 @@
+pytest>=9.0
+pypdf>=6.0

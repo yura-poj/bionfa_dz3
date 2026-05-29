@@ -1,0 +1,8 @@
+uuid: hello_world
+name: hello_world
+type: python
+blocks:
+  - uuid: hello_world_block
+    type: data_exporter
+    upstream_blocks: []
+    downstream_blocks: []

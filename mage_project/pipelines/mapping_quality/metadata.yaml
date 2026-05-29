@@ -1,0 +1,28 @@
+uuid: mapping_quality
+name: mapping_quality
+type: python
+blocks:
+  - uuid: load_mapping_inputs
+    type: data_loader
+    upstream_blocks: []
+    downstream_blocks: [run_fastqc]
+  - uuid: run_fastqc
+    type: custom
+    upstream_blocks: [load_mapping_inputs]
+    downstream_blocks: [align_reads]
+  - uuid: align_reads
+    type: custom
+    upstream_blocks: [run_fastqc]
+    downstream_blocks: [parse_mapping_quality]
+  - uuid: parse_mapping_quality
+    type: transformer
+    upstream_blocks: [align_reads]
+    downstream_blocks: [sort_and_call_variants]
+  - uuid: sort_and_call_variants
+    type: custom
+    upstream_blocks: [parse_mapping_quality]
+    downstream_blocks: [write_final_report]
+  - uuid: write_final_report
+    type: data_exporter
+    upstream_blocks: [sort_and_call_variants]
+    downstream_blocks: []

@@ -1,0 +1,5 @@
+Sample: SRR001666
+Mapped reads: 99.83%
+Threshold: > 90.00%
+Status: OK
+Alignment source: demo_fixture
