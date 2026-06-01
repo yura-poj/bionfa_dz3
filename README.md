@@ -7,17 +7,19 @@
 ## Что лежит в репозитории
 
 - `data/sra_reads.md` - ссылка на выбранные прочтения NCBI SRA и референс E. coli.
+- `data/reference/ecoli_k12_mg1655.fna` - сам FASTA-файл референсного генома E. coli K-12 MG1655.
 - `scripts/download_data.sh` - загрузка FASTQ из SRA и референсного генома.
 - `scripts/run_mapping_quality.sh` - Bash-реализация алгоритма из задания.
 - `scripts/parse_flagstat.py` - парсер `samtools flagstat`, извлекающий `% mapped`.
 - `mage_project/` - Mage-проект с пайплайнами `hello_world` и `mapping_quality`.
 - `results/` - демонстрационные результаты запуска.
 - `logs/` - лог-файлы демонстрационного запуска.
-- `visualizations/mapping_quality_pipeline.svg` - визуализация DAG пайплайна.
+- `visualizations/mage_ui_mapping_quality_dag.jpg` - визуализация DAG, сохраненная из интерфейса Mage.
+- `visualizations/mapping_quality_pipeline.svg` - дополнительная SVG-копия DAG, построенная из `metadata.yaml`.
 - `docs/framework_install.md` - инструкция по установке Mage и биоинформатических инструментов.
 - `docs/visualization.md` - описание способа визуализации и отличий DAG от блок-схемы.
 
-Большие FASTQ/SAM/BAM/VCF не добавляются в git. Они генерируются локально командами ниже.
+Большие FASTQ/SAM/BAM/VCF не добавляются в git. Они генерируются локально командами ниже. Референсный геном E. coli добавлен в репозиторий, потому что он небольшой.
 
 ## Быстрый демонстрационный запуск
 
@@ -39,6 +41,18 @@ Mapped reads: 99.83%
 Status: OK
 ```
 
+Проверка референса:
+
+```bash
+shasum -a 256 data/reference/ecoli_k12_mg1655.fna
+```
+
+Ожидаемый SHA-256:
+
+```text
+53bb6a51b6e92139ced1e38f74b7938781027c52200922ff03718c2237d23bb4
+```
+
 ## Полный запуск на данных SRA
 
 Установить внешние инструменты:
@@ -52,6 +66,8 @@ brew install fastqc bwa samtools freebayes sratoolkit
 ```bash
 bash scripts/download_data.sh
 ```
+
+Если `data/reference/ecoli_k12_mg1655.fna` уже есть в репозитории, этот шаг нужен только для FASTQ.
 
 Запустить Bash-алгоритм:
 
@@ -69,6 +85,7 @@ docker run -it -p 6789:6789 \
 ```
 
 После старта открыть `http://localhost:6789`, выбрать пайплайн `mapping_quality` и запустить блоки по DAG.
+Если Mage попросит вход, стандартный локальный пользователь Docker-образа: `admin@admin.com` / `admin`.
 
 CLI-запуск Mage:
 

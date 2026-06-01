@@ -1,18 +1,31 @@
 # Визуализация пайплайна
 
-В Mage зависимости между блоками задаются в `mage_project/pipelines/mapping_quality/metadata.yaml` через поля `upstream_blocks` и `downstream_blocks`. Этот файл является машинным описанием DAG пайплайна.
+Основная визуализация для сдачи получена автоматическим инструментом самого Mage: в web-интерфейсе Mage открыт пайплайн `mapping_quality`, где фреймворк строит DAG по metadata пайплайна.
 
-Для получения графического файла используется скрипт:
+Файл:
 
-```bash
-python scripts/render_pipeline_graph.py
+```text
+visualizations/mage_ui_mapping_quality_dag.jpg
 ```
 
-Он читает metadata Mage-пайплайна и генерирует SVG:
+Команда для запуска Mage UI:
+
+```bash
+docker run -it -p 6789:6789 \
+  -v "$(pwd)":/home/src \
+  mageai/mageai \
+  /app/run_app.sh mage start /home/src/mage_project
+```
+
+После этого в браузере открыт `http://localhost:6789`, выполнен локальный вход `admin@admin.com` / `admin`, выбран пайплайн `mapping_quality`, и сохранен скриншот DAG из интерфейса Mage.
+
+Дополнительно в репозитории есть SVG-копия того же DAG:
 
 ```text
 visualizations/mapping_quality_pipeline.svg
 ```
+
+Она создается скриптом `scripts/render_pipeline_graph.py`, который читает `mage_project/pipelines/mapping_quality/metadata.yaml`. Это дополнительный артефакт, а не замена Mage UI-визуализации.
 
 ## Отличия DAG от блок-схемы алгоритма
 

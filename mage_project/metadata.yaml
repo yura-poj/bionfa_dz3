@@ -3,6 +3,3 @@ project_uuid: bioinfa_dz3_mage
 help_improve_mage: false
 features:
   add_new_block_v2: true
-pipelines:
-  - hello_world
-  - mapping_quality

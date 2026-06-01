@@ -12,3 +12,5 @@
 
 - NCBI assembly: https://www.ncbi.nlm.nih.gov/assembly/GCF_000005845.2/
 - FASTA: https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/005/845/GCF_000005845.2_ASM584v2/GCF_000005845.2_ASM584v2_genomic.fna.gz
+- Локальная копия в репозитории: `data/reference/ecoli_k12_mg1655.fna`
+- SHA-256 локальной копии: `53bb6a51b6e92139ced1e38f74b7938781027c52200922ff03718c2237d23bb4`
