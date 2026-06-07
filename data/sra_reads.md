@@ -6,7 +6,12 @@
 - Run accession: `SRR001666`
 - Layout: paired-end
 - Организм: `Escherichia coli str. K-12 substr. MG1655`
-- Комментарий: полный run большой, поэтому для локальной проверки в `scripts/download_data.sh` по умолчанию скачивается подвыборка первых `100000` spots через `fasterq-dump -X`.
+- Полные FASTQ скачаны через ENA mirror для того же SRA run:
+  - `https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR001/SRR001666/SRR001666_1.fastq.gz`
+  - `https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR001/SRR001666/SRR001666_2.fastq.gz`
+- MD5:
+  - `SRR001666_1.fastq.gz`: `5adf40fe219dc0afdf56be037d3a3ff6`
+  - `SRR001666_2.fastq.gz`: `9dd454e0fb0d25f0f001cb1b1cadb544`
 
 Референсный геном:
 

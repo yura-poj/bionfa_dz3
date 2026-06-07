@@ -2,114 +2,121 @@
 
 Тема: построение пайплайна получения генетических вариантов и оценки качества картирования.
 
-Фреймворк пайплайнов: **Mage AI**.
+Фреймворк пайплайнов: **Mage AI**. Данные: `SRR001666`, paired-end reads для *Escherichia coli*.
 
-## Что лежит в репозитории
+## Результаты по пунктам задания
 
-- `data/sra_reads.md` - ссылка на выбранные прочтения NCBI SRA и референс E. coli.
-- `data/reference/ecoli_k12_mg1655.fna` - сам FASTA-файл референсного генома E. coli K-12 MG1655.
-- `scripts/download_data.sh` - загрузка FASTQ из SRA и референсного генома.
-- `scripts/run_mapping_quality.sh` - Bash-реализация алгоритма из задания.
-- `scripts/parse_flagstat.py` - парсер `samtools flagstat`, извлекающий `% mapped`.
-- `mage_project/` - Mage-проект с пайплайнами `hello_world` и `mapping_quality`.
-- `results/` - демонстрационные результаты запуска.
-- `logs/` - лог-файлы демонстрационного запуска.
-- `visualizations/mage_ui_mapping_quality_dag.jpg` - визуализация DAG, сохраненная из интерфейса Mage.
-- `visualizations/mapping_quality_pipeline.svg` - дополнительная SVG-копия DAG, построенная из `metadata.yaml`.
-- `docs/framework_install.md` - инструкция по установке Mage и биоинформатических инструментов.
-- `docs/visualization.md` - описание способа визуализации и отличий DAG от блок-схемы.
+1. **Ссылка на загруженные прочтения из NCBI SRA**
 
-Большие FASTQ/SAM/BAM/VCF не добавляются в git. Они генерируются локально командами ниже. Референсный геном E. coli добавлен в репозиторий, потому что он небольшой.
+   Выбран run `SRR001666`; в файле указаны SRA accession, ссылки на полные FASTQ через ENA mirror и MD5.
 
-## Быстрый демонстрационный запуск
+   Файл: [data/sra_reads.md](data/sra_reads.md)
 
-Демонстрационный запуск не требует скачивать гигабайты данных: он использует пример `samtools flagstat` из условия задания.
+2. **Скрипт на bash с реализованным алгоритмом**
+
+   Bash-скрипт запускает FastQC, `bwa index`, `bwa mem`, `samtools view`, `samtools flagstat`, разбор процента mapped reads, `samtools sort` и `freebayes`.
+
+   Файл: [scripts/run_mapping_quality.sh](scripts/run_mapping_quality.sh)
+
+3. **Результат команды `samtools flagstat`**
+
+   Результат получен на загруженных чтениях `SRR001666`: `13816710` mapped reads из `14095336`, то есть `98.02%`.
+
+   Файл: [results/samtools_flagstat.txt](results/samtools_flagstat.txt)
+
+4. **Скрипт разбора файлов с результатами `samtools flagstat`**
+
+   Python-скрипт извлекает процент картированных чтений и может выводить статус `OK/not OK`.
+
+   Файл: [scripts/parse_flagstat.py](scripts/parse_flagstat.py)
+
+5. **FASTQ, SAM/BAM, VCF**
+
+   Полные FASTQ скачиваются скриптом загрузки, SAM/BAM/VCF генерируются пайплайном. Из-за размера эти файлы не добавляются в git, но после запуска лежат локально по указанным путям.
+
+   - Скрипт загрузки: [scripts/download_data.sh](scripts/download_data.sh)
+   - FASTQ: [data/raw](data/raw)
+   - SAM/BAM: [data/work](data/work)
+   - VCF: [results/SRR001666.vcf](results/SRR001666.vcf)
+   - Референсный геном FASTA: [data/reference/ecoli_k12_mg1655.fna](data/reference/ecoli_k12_mg1655.fna)
+
+6. **Инструкция по развертыванию и установке фреймворка**
+
+   Описана установка Python-зависимостей, Mage через Docker, а также внешних биоинформатических инструментов.
+
+   Файл: [docs/framework_install.md](docs/framework_install.md)
+
+7. **Код тестового пайплайна “Hello world” на фреймворке**
+
+   Минимальный Mage pipeline для проверки, что фреймворк запускается и блоки выполняются.
+
+   - Pipeline: [mage_project/pipelines/hello_world](mage_project/pipelines/hello_world)
+   - Блок: [mage_project/data_exporters/hello_world_block.py](mage_project/data_exporters/hello_world_block.py)
+
+8. **Результаты работы тестового пайплайна на фреймворке и лог-файлы**
+
+   Результат Hello world сохранен в отдельный файл. Основные логи Mage лежат в каталоге `logs`.
+
+   - Результат: [results/hello_world.txt](results/hello_world.txt)
+   - Логи: [logs](logs)
+
+9. **Описание использованных инструментов для визуального создания пайплайнов**
+
+   Описано, как использовался автоматический DAG-view в Mage UI; приложен скриншот визуализации.
+
+   - Описание: [docs/visualization.md](docs/visualization.md)
+   - Скриншот: [visualizations/mage_ui_mapping_quality_dag.jpg](visualizations/mage_ui_mapping_quality_dag.jpg)
+
+10. **Код пайплайна “оценки качества картирования” на фреймворке**
+
+    Mage pipeline `mapping_quality` повторяет алгоритм из задания блоками: загрузка входов, FastQC, выравнивание, разбор `flagstat`, сортировка BAM и variant calling.
+
+    - Pipeline: [mage_project/pipelines/mapping_quality](mage_project/pipelines/mapping_quality)
+    - Загрузка входов: [mage_project/data_loaders/load_mapping_inputs.py](mage_project/data_loaders/load_mapping_inputs.py)
+    - FastQC: [mage_project/custom/run_fastqc.py](mage_project/custom/run_fastqc.py)
+    - Выравнивание и `flagstat`: [mage_project/custom/align_reads.py](mage_project/custom/align_reads.py)
+    - Разбор качества: [mage_project/transformers/parse_mapping_quality.py](mage_project/transformers/parse_mapping_quality.py)
+    - Сортировка и FreeBayes: [mage_project/custom/sort_and_call_variants.py](mage_project/custom/sort_and_call_variants.py)
+    - Финальный отчет: [mage_project/data_exporters/write_final_report.py](mage_project/data_exporters/write_final_report.py)
+
+11. **Выведенные результаты работы пайплайна на загруженных данных в отдельном файле**
+
+    Итог: `Mapped reads: 98.02%`, порог `> 90%`, статус `OK`, variant calling завершен.
+
+    - Bash-результат: [results/mapping_quality_result.txt](results/mapping_quality_result.txt)
+    - Mage-результат: [results/mage_pipeline_result.txt](results/mage_pipeline_result.txt)
+
+12. **Лог-файлы работы пайплайна на загруженных данных**
+
+    Логи сохранены отдельно для bash-запуска и блоков Mage.
+
+    - Bash log: [logs/bash_algorithm_SRR001666.log](logs/bash_algorithm_SRR001666.log)
+    - Mage FastQC log: [logs/mage_fastqc.log](logs/mage_fastqc.log)
+    - Mage alignment log: [logs/mage_alignment.log](logs/mage_alignment.log)
+    - Mage variant calling log: [logs/mage_variant_calling.log](logs/mage_variant_calling.log)
+
+13. **Визуализация пайплайна в виде графического файла**
+
+    Основная визуализация сохранена из интерфейса Mage. Дополнительно есть SVG-копия DAG.
+
+    - Mage UI DAG: [visualizations/mage_ui_mapping_quality_dag.jpg](visualizations/mage_ui_mapping_quality_dag.jpg)
+    - SVG DAG: [visualizations/mapping_quality_pipeline.svg](visualizations/mapping_quality_pipeline.svg)
+
+14. **Описание способа визуализации и отличия DAG от блок-схемы алгоритма**
+
+    В свободной форме описано, что визуализация Mage показывает DAG зависимостей блоков, а блок-схема из задания показывает логическую последовательность алгоритма с условным ветвлением.
+
+    Файл: [docs/visualization.md](docs/visualization.md)
+
+## Короткая проверка
 
 ```bash
-python3 -m venv .venv
-. .venv/bin/activate
-python -m pip install -r requirements.txt
 python -m pytest
-python scripts/run_demo_pipeline.py
-python scripts/render_pipeline_graph.py
+python scripts/parse_flagstat.py results/samtools_flagstat.txt --json
 ```
 
 Ожидаемый результат:
 
 ```text
-Mapped reads: 99.83%
-Status: OK
-```
-
-Проверка референса:
-
-```bash
-shasum -a 256 data/reference/ecoli_k12_mg1655.fna
-```
-
-Ожидаемый SHA-256:
-
-```text
-53bb6a51b6e92139ced1e38f74b7938781027c52200922ff03718c2237d23bb4
-```
-
-## Полный запуск на данных SRA
-
-Установить внешние инструменты:
-
-```bash
-brew install fastqc bwa samtools freebayes sratoolkit
-```
-
-Скачать небольшую подвыборку paired-end прочтений и референс:
-
-```bash
-bash scripts/download_data.sh
-```
-
-Если `data/reference/ecoli_k12_mg1655.fna` уже есть в репозитории, этот шаг нужен только для FASTQ.
-
-Запустить Bash-алгоритм:
-
-```bash
-bash scripts/run_mapping_quality.sh
-```
-
-Запустить Mage UI через Docker:
-
-```bash
-docker run -it -p 6789:6789 \
-  -v "$(pwd)":/home/src \
-  mageai/mageai \
-  /app/run_app.sh mage start /home/src/mage_project
-```
-
-После старта открыть `http://localhost:6789`, выбрать пайплайн `mapping_quality` и запустить блоки по DAG.
-Если Mage попросит вход, стандартный локальный пользователь Docker-образа: `admin@admin.com` / `admin`.
-
-CLI-запуск Mage:
-
-```bash
-docker run --rm -v "$(pwd)":/home/src mageai/mageai \
-  mage run /home/src/mage_project mapping_quality
-```
-
-Если FASTQ/BAM и инструменты недоступны, Mage-пайплайн работает в demo mode: берёт фикстуру `tests/fixtures/flagstat_ok.txt`, создаёт результат и логи, но честно помечает источник как `demo_fixture`.
-
-## Алгоритм
-
-1. Запустить `FastQC` для FASTQ.
-2. Индексировать референс `bwa index`.
-3. Картировать `bwa mem`.
-4. Конвертировать `SAM -> BAM` через `samtools view`.
-5. Получить отчёт `samtools flagstat`.
-6. Извлечь `% mapped`.
-7. Если `% mapped > 90`, вывести `OK`, отсортировать BAM и вызвать варианты через `freebayes`.
-8. Если `% mapped <= 90`, вывести `not OK` и остановиться до variant calling.
-
-## Проверка
-
-```bash
-python -m pytest
-python scripts/parse_flagstat.py results/samtools_flagstat.txt --json
+{"mapped_percent": 98.02, "threshold": 90.0, "status": "OK"}
 ```

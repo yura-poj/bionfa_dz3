@@ -1,7 +1,7 @@
 Mage pipeline: mapping_quality
 Sample: SRR001666
-Mapped reads: 99.83%
+Mapped reads: 98.02%
 Status: OK
-Variant calling: skipped_demo_mode
-Flagstat: /home/src/results/samtools_flagstat.txt
-Mapping quality file: /home/src/results/mapping_quality_result.txt
+Variant calling: finished
+Flagstat: /Users/pozhidaev/Downloads/bioinfa_dz3/results/samtools_flagstat.txt
+Mapping quality file: /Users/pozhidaev/Downloads/bioinfa_dz3/results/mapping_quality_result.txt

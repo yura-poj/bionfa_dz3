@@ -41,9 +41,11 @@ require_file "$REFERENCE"
 
 echo "[1/7] FastQC"
 fastqc "$FASTQ1" "$FASTQ2" --outdir "$RESULTS_DIR"
-for report in "${RESULTS_DIR}"/*_fastqc.zip; do
+for report in "${RESULTS_DIR}"/*_fastqc.zip "${RESULTS_DIR}"/*_fastqc.html; do
   [[ -e "$report" ]] || continue
-  mv "$report" "${RESULTS_DIR}/${SAMPLE}_$(basename "$report")"
+  base="$(basename "$report")"
+  [[ "$base" == "${SAMPLE}_"* ]] && continue
+  mv "$report" "${RESULTS_DIR}/${SAMPLE}_${base}"
 done
 
 echo "[2/7] bwa index"
@@ -56,7 +58,6 @@ bwa mem "$REFERENCE" "$FASTQ1" "$FASTQ2" > "${WORK_DIR}/${SAMPLE}.sam"
 
 echo "[4/7] samtools view"
 samtools view -bS "${WORK_DIR}/${SAMPLE}.sam" -o "${WORK_DIR}/${SAMPLE}.bam"
-samtools index "${WORK_DIR}/${SAMPLE}.bam"
 
 echo "[5/7] samtools flagstat"
 samtools flagstat "${WORK_DIR}/${SAMPLE}.bam" > "$FLAGSTAT_FILE"

@@ -4,7 +4,7 @@
 2. Bash-скрипт алгоритма: `scripts/run_mapping_quality.sh`.
 3. Результат `samtools flagstat`: `results/samtools_flagstat.txt`.
 4. Скрипт разбора `flagstat`: `scripts/parse_flagstat.py`.
-5. FASTQ/SAM/BAM/VCF: не хранятся в git; команды получения есть в `scripts/download_data.sh` и `scripts/run_mapping_quality.sh`. Референсный FASTA добавлен в `data/reference/ecoli_k12_mg1655.fna`.
+5. FASTQ/SAM/BAM/VCF: не хранятся в git; полные FASTQ скачиваются через `scripts/download_data.sh`, SAM/BAM/VCF генерируются через `scripts/run_mapping_quality.sh`. Референсный FASTA добавлен в `data/reference/ecoli_k12_mg1655.fna`.
 6. Инструкция по установке Mage: `docs/framework_install.md`.
 7. Hello world Mage pipeline: `mage_project/pipelines/hello_world`, блок `mage_project/data_exporters/hello_world_block.py`.
 8. Результаты и логи pipeline: `results/mage_pipeline_result.txt`, `logs/`.

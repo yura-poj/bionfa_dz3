@@ -49,7 +49,6 @@ def align_reads(config, *args, **kwargs):
                     stderr=log,
                 )
             subprocess.run(["samtools", "view", "-bS", str(sam), "-o", str(bam)], check=True, stdout=log, stderr=subprocess.STDOUT)
-            subprocess.run(["samtools", "index", str(bam)], check=True, stdout=log, stderr=subprocess.STDOUT)
             with flagstat.open("w") as out:
                 subprocess.run(["samtools", "flagstat", str(bam)], check=True, stdout=out, stderr=log)
         config["bam"] = str(bam)
